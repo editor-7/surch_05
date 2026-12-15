@@ -77,16 +77,7 @@ const MOBILE = /Android|iPhone|iPad/i.test(UA), ANDROID = /Android/i.test(UA);
 if (/KAKAOTALK/i.test(UA)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
 
 function link(it) {
-  if (it.url) {
-    const m = it.url.match(/coupang\.com\/vp\/products\/(\d+)(\?[^#]*)?/);
-    if (m && MOBILE) {
-      const mob = "https://m.coupang.com/vm/products/" + m[1] + (m[2] || "");
-      // 안드로이드: 쿠팡 앱으로 바로 (앱 없으면 모바일 웹)
-      if (ANDROID) return "intent://m.coupang.com/vm/products/" + m[1] + (m[2] || "") + "#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url=" + encodeURIComponent(mob) + ";end";
-      return mob;
-    }
-    return it.url;
-  }
+  if (it.url) return it.url;   // PC·휴대폰 같은 주소 (noreferrer로 열면 쿠팡이 안 막음, 12/15 PC 확인)
   const q = encodeURIComponent(it.q || it.name);
   if (it.site === "쿠팡") return "https://www.coupang.com/np/search?q=" + q;
   if (it.site === "다나와") return "https://search.danawa.com/dsearch.php?query=" + q;
@@ -136,7 +127,7 @@ function drawView() {
         <tr>
           <td class="star" onclick="star('${k}')">${store.star[k] ? "⭐" : "☆"}</td>
           <td><span class="site ${["네이버","쿠팡","당근","다나와"].includes(it.site) ? it.site : "기타"}">${esc(it.site)}</span></td>
-          <td><a href="${esc(link(it))}" ${MOBILE ? "" : 'target="_blank"'} rel="noreferrer noopener">${esc(it.name)}</a><div class="spec">${esc(it.spec)}${it.review && it.review !== "-" ? " · ★" + esc(it.review) : ""}</div><button class="cp" onclick="copyWord('${esc(word(it)).replace(/'/g, "")}', this)">📋 쿠팡 검색어 복사</button></td>
+          <td><a href="${esc(link(it))}" target="_blank" rel="noreferrer noopener">${esc(it.name)}</a><div class="spec">${esc(it.spec)}${it.review && it.review !== "-" ? " · ★" + esc(it.review) : ""}</div><button class="cp" onclick="copyWord('${esc(word(it)).replace(/'/g, "")}', this)">📋 쿠팡 검색어 복사</button></td>
           <td class="p">${won(it.price)}</td>
           <td class="hide-m">${esc(it.hole || "")}</td>
           <td><span class="fit ${esc((it.fit || "").split(" ")[0])}">${esc(it.fit || "")}</span></td>
