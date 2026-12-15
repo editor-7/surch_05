@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>써치 보관함</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --sub:#6b7385; --line:#e3e6ec; --acc:#2f6fe4; --ok:#1f9d55; --warn:#d98200; --bad:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#1d2330; color:#fff; padding:14px 18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:19px; margin:0; }
+  header input { flex:1; min-width:180px; padding:8px 10px; border-radius:8px; border:0; font-size:14px; }
+  .wrap { display:flex; gap:14px; padding:14px; align-items:flex-start; }
+  aside { width:260px; flex-shrink:0; display:flex; flex-direction:column; gap:8px; }
+  .s { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; }
+  .s:hover { border-color:var(--acc); }
+  .s.on { border-color:var(--acc); box-shadow:0 0 0 2px #2f6fe433; }
+  .s .d { font-size:12px; color:var(--sub); }
+  .s .t { font-weight:bold; margin-top:2px; }
+  .s .c { font-size:12px; color:var(--acc); }
+  main { flex:1; min-width:0; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+  h2 { margin:0 0 6px; font-size:20px; }
+  .chips span { display:inline-block; background:#eef3fd; color:var(--acc); border-radius:20px; padding:3px 10px; font-size:13px; margin:2px 4px 2px 0; }
+  .ans li { margin:4px 0; line-height:1.5; }
+  .why { font-size:13px; color:var(--sub); border-top:1px dashed var(--line); padding-top:8px; margin-top:8px; }
+  .bar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .bar button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 12px; cursor:pointer; font-size:13px; }
+  .bar button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--sub); font-weight:normal; }
+  td.p { white-space:nowrap; font-weight:bold; }
+  .site { font-size:12px; padding:2px 7px; border-radius:6px; color:#fff; white-space:nowrap; }
+  .네이버 { background:#03c75a; } .다나와 { background:#1a73e8; } .쿠팡 { background:#e52528; } .당근 { background:#ff7e36; } .기타 { background:#888; }
+  .fit { font-size:12px; font-weight:bold; white-space:nowrap; }
+  .fit.자르기 { color:var(--warn); } .fit.맞음 { color:var(--ok); } .fit.확인 { color:var(--acc); } .fit.안 { color:var(--bad); }
+  .spec { color:var(--sub); font-size:13px; }
+  a { color:var(--acc); text-decoration:none; }
+  .star { cursor:pointer; font-size:18px; user-select:none; }
+  textarea { width:100%; min-height:70px; border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; }
+  .src a { display:inline-block; margin-right:12px; font-size:13px; }
+  .empty { color:var(--sub); padding:30px; text-align:center; }
+  @media (max-width:760px) {
+    .wrap { flex-direction:column; padding:10px; }
+    aside { width:100%; flex-direction:row; overflow-x:auto; }
+    .s { min-width:200px; }
+    .hide-m { display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔎 써치 보관함</h1>
+  <input id="find" placeholder="찾은 것 안에서 검색 (예: 린나이, 당근, LNG)">
+</header>
+<div class="wrap">
+  <aside id="list"></aside>
+  <main id="view"></main>
+</div>
+<script src="data.js"></script>
+<script>
+const S = window.SEARCHES || [];
+const won = n => typeof n === "number" ? n.toLocaleString() + "원" : (n || "-");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const KEY = "searchbox-v1";
+const store = JSON.parse(localStorage.getItem(KEY) || "{}");   // { 별표: {id_i:true}, 메모: {id:text} }
+store.star = store.star || {}; store.memo = store.memo || {};
+const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+let cur = location.hash.slice(1) || (S[0] && S[0].id), siteF = "전체";
+
+function link(it) {
+  if (it.url) return it.url;
+  const q = encodeURIComponent(it.q || it.name);
+  if (it.site === "쿠팡") return "https://www.coupang.com/np/search?q=" + q;
+  if (it.site === "다나와") return "https://search.danawa.com/dsearch.php?query=" + q;
+  if (it.site === "당근") return "https://www.daangn.com/kr/search/buy-sell/?q=" + q;
+  return "https://search.shopping.naver.com/search/all?query=" + q;
+}
+
+function drawList() {
+  const f = document.getElementById("find").value.trim().toLowerCase();
+  const rows = S.filter(s => !f || JSON.stringify(s).toLowerCase().includes(f));
+  document.getElementById("list").innerHTML = rows.map(s => `
+    <div class="s ${s.id === cur ? "on" : ""}" onclick="pick('${s.id}')">
+      <div class="d">${esc(s.date)} · ${esc(s.cat || "")}</div>
+      <div class="t">${esc(s.q)}</div>
+      <div class="c">${s.items.length}개 찾음${Object.keys(store.star).some(k => k.startsWith(s.id + "_") && store.star[k]) ? " · ⭐후보 있음" : ""}</div>
+    </div>`).join("") || '<div class="empty">없음</div>';
+}
+
+function drawView() {
+  const s = S.find(x => x.id === cur);
+  const v = document.getElementById("view");
+  if (!s) { v.innerHTML = '<div class="box empty">왼쪽에서 고르세요. 새 써치는 박상무에게 「써치 ○○」라고 말하면 여기 쌓입니다.</div>'; return; }
+  const sites = ["전체", "⭐후보", ...new Set(s.items.map(i => i.site))];
+  const f = document.getElementById("find").value.trim().toLowerCase();
+  const rows = s.items.map((it, i) => ({ it, i })).filter(({ it, i }) =>
+    (siteF === "전체" || (siteF === "⭐후보" ? store.star[s.id + "_" + i] : it.site === siteF)) &&
+    (!f || JSON.stringify(it).toLowerCase().includes(f) || s.q.toLowerCase().includes(f)));
+  v.innerHTML = `
+    <div class="box">
+      <div class="d" style="color:var(--sub);font-size:13px">${esc(s.date)} 검색 · 가격은 그날 기준</div>
+      <h2>${esc(s.q)}</h2>
+      <div class="chips">${(s.cond || []).map(c => `<span>${esc(c)}</span>`).join("")}</div>
+      <ul class="ans">${(s.answer || []).map(a => `<li>${esc(a)}</li>`).join("")}</ul>
+      ${s.why ? `<div class="why">💡 ${esc(s.why)}</div>` : ""}
+    </div>
+    <div class="box">
+      <div class="bar">${sites.map(x => `<button class="${x === siteF ? "on" : ""}" onclick="siteF='${x}';drawView()">${x}</button>`).join("")}</div>
+      <table>
+        <tr><th></th><th>곳</th><th>제품</th><th>가격</th><th class="hide-m">규격</th><th>판단</th></tr>
+        ${rows.map(({ it, i }) => { const k = s.id + "_" + i; return `
+        <tr>
+          <td class="star" onclick="star('${k}')">${store.star[k] ? "⭐" : "☆"}</td>
+          <td><span class="site ${["네이버","쿠팡","당근","다나와"].includes(it.site) ? it.site : "기타"}">${esc(it.site)}</span></td>
+          <td><a href="${esc(link(it))}" target="_blank">${esc(it.name)}</a><div class="spec">${esc(it.spec)}${it.review && it.review !== "-" ? " · ★" + esc(it.review) : ""}</div></td>
+          <td class="p">${won(it.price)}</td>
+          <td class="hide-m">${esc(it.hole || "")}</td>
+          <td><span class="fit ${esc((it.fit || "").split(" ")[0])}">${esc(it.fit || "")}</span></td>
+        </tr>`; }).join("") || '<tr><td colspan="6" class="empty">해당 없음</td></tr>'}
+      </table>
+    </div>
+    <div class="box">
+      <b>내 메모</b> <span style="color:var(--sub);font-size:12px">(이 컴퓨터에만 저장)</span>
+      <textarea oninput="store.memo['${s.id}']=this.value;save()" placeholder="예) 판매자에게 LNG인지 물어봄">${esc(store.memo[s.id] || "")}</textarea>
+    </div>
+    ${(s.sources || []).length ? `<div class="box src"><b>출처</b><br>${s.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank">${esc(t)}</a>`).join("")}</div>` : ""}`;
+}
+
+function pick(id) { cur = id; siteF = "전체"; location.hash = id; drawList(); drawView(); }
+function star(k) { store.star[k] = !store.star[k]; save(); drawList(); drawView(); }
+document.getElementById("find").addEventListener("input", () => { drawList(); drawView(); });
+drawList(); drawView();
+</script>
+</body>
+</html>
