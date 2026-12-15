@@ -38,6 +38,7 @@
   .fit.자르기 { color:var(--warn); } .fit.맞음 { color:var(--ok); } .fit.확인 { color:var(--acc); } .fit.안 { color:var(--bad); }
   .spec { color:var(--sub); font-size:13px; }
   a { color:var(--acc); text-decoration:none; }
+  .cp { margin-top:4px; border:1px solid var(--line); background:#fff7f0; color:#c0392b; border-radius:6px; padding:3px 8px; font-size:12px; cursor:pointer; }
   .star { cursor:pointer; font-size:18px; user-select:none; }
   textarea { width:100%; min-height:70px; border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; }
   .src a { display:inline-block; margin-right:12px; font-size:13px; }
@@ -70,13 +71,33 @@ store.star = store.star || {}; store.memo = store.memo || {};
 const save = () => localStorage.setItem(KEY, JSON.stringify(store));
 let cur = location.hash.slice(1) || (S[0] && S[0].id), siteF = "전체";
 
+const UA = navigator.userAgent;
+const MOBILE = /Android|iPhone|iPad/i.test(UA), ANDROID = /Android/i.test(UA);
+// 카톡 안 브라우저는 쿠팡이 막음 → 이 페이지를 바깥 브라우저로 다시 연다
+if (/KAKAOTALK/i.test(UA)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
+
 function link(it) {
-  if (it.url) return it.url;
+  if (it.url) {
+    const m = it.url.match(/coupang\.com\/vp\/products\/(\d+)(\?[^#]*)?/);
+    if (m && MOBILE) {
+      const mob = "https://m.coupang.com/vm/products/" + m[1] + (m[2] || "");
+      // 안드로이드: 쿠팡 앱으로 바로 (앱 없으면 모바일 웹)
+      if (ANDROID) return "intent://m.coupang.com/vm/products/" + m[1] + (m[2] || "") + "#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url=" + encodeURIComponent(mob) + ";end";
+      return mob;
+    }
+    return it.url;
+  }
   const q = encodeURIComponent(it.q || it.name);
   if (it.site === "쿠팡") return "https://www.coupang.com/np/search?q=" + q;
   if (it.site === "다나와") return "https://search.danawa.com/dsearch.php?query=" + q;
   if (it.site === "당근") return "https://www.daangn.com/kr/search/buy-sell/?q=" + q;
   return "https://search.shopping.naver.com/search/all?query=" + q;
+}
+function word(it) { const n = it.name.replace(/\(.*?\)/g, "").replace(/방문설치/g, "").replace(/\s+/g, " ").trim(); return /LNG/.test(n) ? n : n + " LNG"; }
+function copyWord(t, el) {
+  const done = () => { el.textContent = "✅ 복사됨 — 쿠팡 앱 검색창에 붙여넣기"; setTimeout(() => el.textContent = "📋 쿠팡 검색어 복사", 2500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => { prompt("길게 눌러 복사하세요", t); });
+  else prompt("길게 눌러 복사하세요", t);
 }
 
 function drawList() {
@@ -115,7 +136,7 @@ function drawView() {
         <tr>
           <td class="star" onclick="star('${k}')">${store.star[k] ? "⭐" : "☆"}</td>
           <td><span class="site ${["네이버","쿠팡","당근","다나와"].includes(it.site) ? it.site : "기타"}">${esc(it.site)}</span></td>
-          <td><a href="${esc(link(it))}" target="_blank">${esc(it.name)}</a><div class="spec">${esc(it.spec)}${it.review && it.review !== "-" ? " · ★" + esc(it.review) : ""}</div></td>
+          <td><a href="${esc(link(it))}" ${MOBILE ? "" : 'target="_blank"'} rel="noreferrer noopener">${esc(it.name)}</a><div class="spec">${esc(it.spec)}${it.review && it.review !== "-" ? " · ★" + esc(it.review) : ""}</div><button class="cp" onclick="copyWord('${esc(word(it)).replace(/'/g, "")}', this)">📋 쿠팡 검색어 복사</button></td>
           <td class="p">${won(it.price)}</td>
           <td class="hide-m">${esc(it.hole || "")}</td>
           <td><span class="fit ${esc((it.fit || "").split(" ")[0])}">${esc(it.fit || "")}</span></td>
