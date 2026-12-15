@@ -38,6 +38,7 @@
   .fit.자르기 { color:var(--warn); } .fit.맞음 { color:var(--ok); } .fit.확인 { color:var(--acc); } .fit.안 { color:var(--bad); }
   .spec { color:var(--sub); font-size:13px; }
   a { color:var(--acc); text-decoration:none; }
+  .ct { margin-top:4px; font-size:13px; background:#f3f5f9; border-radius:6px; padding:4px 8px; cursor:pointer; user-select:all; }
   .cp { margin-top:4px; border:1px solid var(--line); background:#fff7f0; color:#c0392b; border-radius:6px; padding:3px 8px; font-size:12px; cursor:pointer; }
   .star { cursor:pointer; font-size:18px; user-select:none; }
   textarea { width:100%; min-height:70px; border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; }
@@ -89,9 +90,9 @@ function link(it) {
   if (it.site === "당근") return "https://www.daangn.com/kr/search/buy-sell/?q=" + q;
   return "https://search.shopping.naver.com/search/all?query=" + q;
 }
-function word(it) { const n = it.name.replace(/\(.*?\)/g, "").replace(/방문설치/g, "").replace(/\s+/g, " ").trim(); return /LNG/.test(n) ? n : n + " LNG"; }
+function word(it) { if (it.ctitle) return it.ctitle; const n = it.name.replace(/\(.*?\)/g, "").replace(/방문설치/g, "").replace(/\s+/g, " ").trim(); return /LNG/.test(n) ? n : n + " LNG"; }
 function copyWord(t, el) {
-  const done = () => { el.textContent = "✅ 복사됨 — 쿠팡 앱 검색창에 붙여넣기"; setTimeout(() => el.textContent = "📋 쿠팡 검색어 복사", 2500); };
+  const done = () => { el.textContent = "✅ 복사됨 — 쿠팡 앱 검색창에 붙여넣기"; setTimeout(() => el.textContent = "📋 쿠팡 상품명 복사", 2500); };
   if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => { prompt("길게 눌러 복사하세요", t); });
   else prompt("길게 눌러 복사하세요", t);
 }
@@ -124,7 +125,7 @@ function drawView() {
       <ul class="ans">${(s.answer || []).map(a => `<li>${esc(a)}</li>`).join("")}</ul>
       ${s.why ? `<div class="why">💡 ${esc(s.why)}</div>` : ""}
     </div>
-    ${MOBILE ? '<div class="box" style="background:#fff7f0;font-size:14px">📱 상품 이름을 눌러도 쿠팡이 <b>사용권한 없음</b>으로 막으면 → <b>📋 쿠팡 검색어 복사</b> 누르고 <b>쿠팡 앱</b> 검색창에 붙여넣기</div>' : ""}
+    ${MOBILE ? '<div class="box" style="background:#fff7f0;font-size:14px">📱 상품 이름을 눌러도 쿠팡이 <b>사용권한 없음</b>으로 막으면 → <b>📋 쿠팡 상품명 복사</b> 누르고 <b>쿠팡 앱</b> 검색창에 붙여넣기</div>' : ""}
     <div class="box">
       <div class="bar">${sites.map(x => `<button class="${x === siteF ? "on" : ""}" onclick="siteF='${x}';drawView()">${x}</button>`).join("")}</div>
       <table>
@@ -133,7 +134,7 @@ function drawView() {
         <tr>
           <td class="star" onclick="star('${k}')">${store.star[k] ? "⭐" : "☆"}</td>
           <td><span class="site ${["네이버","쿠팡","당근","다나와"].includes(it.site) ? it.site : "기타"}">${esc(it.site)}</span></td>
-          <td><a href="${esc(link(it))}" target="_blank" rel="noreferrer noopener">${esc(it.name)}</a><div class="spec">${esc(it.spec)}${it.review && it.review !== "-" ? " · ★" + esc(it.review) : ""}</div><button class="cp" onclick="copyWord('${esc(word(it)).replace(/'/g, "")}', this)">📋 쿠팡 검색어 복사</button></td>
+          <td><a href="${esc(link(it))}" target="_blank" rel="noreferrer noopener">${esc(it.name)}</a><div class="spec">${esc(it.spec)}${it.review && it.review !== "-" ? " · ★" + esc(it.review) : ""}</div><div class="ct" onclick="copyWord('${esc(word(it)).replace(/'/g, "")}', this.nextElementSibling)">🛒 ${esc(word(it))}</div><button class="cp" onclick="copyWord('${esc(word(it)).replace(/'/g, "")}', this)">📋 쿠팡 상품명 복사</button></td>
           <td class="p">${won(it.price)}</td>
           <td class="hide-m">${esc(it.hole || "")}</td>
           <td><span class="fit ${esc((it.fit || "").split(" ")[0])}">${esc(it.fit || "")}</span></td>

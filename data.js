@@ -1,5 +1,5 @@
 // 써치 보관함 자료 — 박상무가 「써치 ○○」 할 때마다 맨 위에 한 건씩 추가한다.
-// 링크는 쿠팡 상품 페이지(2026-12-15 대표: 쿠팡만). 가격·재고는 검색한 날 기준.
+// 링크는 쿠팡 상품 페이지(2026-12-15 대표: 쿠팡만). ctitle = 쿠팡 상품명(복사해서 쿠팡 앱 검색). 가격·재고는 검색한 날 기준.
 window.SEARCHES = [
  {
   "id": "2026-12-15-gasrange-430",
@@ -30,7 +30,8 @@ window.SEARCHES = [
     "spec": "건전지 · 560×430 · 방문설치 상품 · 내일 도착",
     "review": "(301)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/9652614779?itemId=28851874563&vendorItemId=95630714674"
+    "url": "https://www.coupang.com/vp/products/9652614779?itemId=28851874563&vendorItemId=95630714674",
+    "ctitle": "나비엔매직 가스레인지 3구 방문설치 빌트인 GRB-4103 LNG"
    },
    {
     "site": "쿠팡",
@@ -40,7 +41,8 @@ window.SEARCHES = [
     "spec": "건전지 · 건전지식 · 블랙펄코팅 · 규격 560×430(440도 됨)",
     "review": "-",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/9660191922?itemId=28878473940&vendorItemId=95085897637"
+    "url": "https://www.coupang.com/vp/products/9660191922?itemId=28878473940&vendorItemId=95085897637",
+    "ctitle": "나비엔매직 가스레인지 3구 방문설치 빌트인 GRB-7003ND LNG"
    },
    {
     "site": "쿠팡",
@@ -50,7 +52,8 @@ window.SEARCHES = [
     "spec": "건전지 · 560×430 · 무료 기본설치 · 설치일 고름(12/16~) · 설치비 환경별 상이",
     "review": "(861)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/9839824250?itemId=29474059380&vendorItemId=91002979442"
+    "url": "https://www.coupang.com/vp/products/9839824250?itemId=29474059380&vendorItemId=91002979442",
+    "ctitle": "하츠 쿡탑 빌트인 가스레인지 3구 GC-3605SDBH LNG"
    },
    {
     "site": "쿠팡",
@@ -60,7 +63,8 @@ window.SEARCHES = [
     "spec": "건전지 · 원터치점화 · 자동불꽃조절 · 실드탑버너 · 2025.04 · 쿠팡 고객직접설치 상품",
     "review": "4.5 (117)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/9711465316?itemId=29056622990&vendorItemId=92460610474"
+    "url": "https://www.coupang.com/vp/products/9711465316?itemId=29056622990&vendorItemId=92460610474",
+    "ctitle": "린나이 더 빌트인 가스쿡탑 가스레인지 3구 고객직접설치 CPBC611DJ LNG"
    },
    {
     "site": "쿠팡",
@@ -70,7 +74,8 @@ window.SEARCHES = [
     "spec": "건전지 · 560×430 · '자가 및 방문설치(타공가능)' · 설치비 현장결제",
     "review": "(4)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/9846598431?itemId=29495059799&vendorItemId=96161130337"
+    "url": "https://www.coupang.com/vp/products/9846598431?itemId=29495059799&vendorItemId=96161130337",
+    "ctitle": "린나이 친환경 빌트인 3구 스텐 가스레인지 건전지형 RBR-NS301DIJ LNG"
    },
    {
     "site": "쿠팡",
@@ -80,7 +85,8 @@ window.SEARCHES = [
     "spec": "건전지 · 원터치점화 · 연결형4발 · 열효율 55% · LNG 9.74kW · 쿠팡 방문설치",
     "review": "4.7 (149)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/9620701372?itemId=28728784898&vendorItemId=88925102143"
+    "url": "https://www.coupang.com/vp/products/9620701372?itemId=28728784898&vendorItemId=88925102143",
+    "ctitle": "린나이 가스레인지 3구 방문설치 빌트인 RBR-S3603DIJ LNG"
    },
    {
     "site": "쿠팡",
@@ -90,7 +96,8 @@ window.SEARCHES = [
     "spec": "건전지 · 원터치점화 · 자동불꽃조절 · 스마트센서 · 쿠팡 방문설치",
     "review": "4.6 (130)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/8717727165?itemId=25320859997&vendorItemId=91801375239"
+    "url": "https://www.coupang.com/vp/products/8717727165?itemId=25320859997&vendorItemId=91801375239",
+    "ctitle": "린나이 3구 가스레인지 방문설치 빌트인 RBR-S3203D LNG"
    },
    {
     "site": "쿠팡",
@@ -100,7 +107,8 @@ window.SEARCHES = [
     "spec": "건전지 · 원터치점화 · 스테인리스 · 열효율 55% · 2023.05 · 쿠팡 전국설치, 설치비 2만 원 별도",
     "review": "4.7 (40)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/9719511264?itemId=29085803886&vendorItemId=96011464144"
+    "url": "https://www.coupang.com/vp/products/9719511264?itemId=29085803886&vendorItemId=96011464144",
+    "ctitle": "전국설치 린나이 가스레인지 3구 INBS641DJ 실버 빌트인 LNG"
    },
    {
     "site": "쿠팡",
@@ -110,7 +118,8 @@ window.SEARCHES = [
     "spec": "건전지 · 펄크리스탈 · 자동불꽃조절 · 높이 35mm · 쿠팡 방문설치",
     "review": "4.7 (39)",
     "fit": "맞음",
-    "url": "https://www.coupang.com/vp/products/4854330239?itemId=6288802941&vendorItemId=92653461737"
+    "url": "https://www.coupang.com/vp/products/4854330239?itemId=6288802941&vendorItemId=92653461737",
+    "ctitle": "린나이 컬러 가스레인지 3구 방문설치 빌트인 RBR-P3531BD LNG"
    }
   ],
   "sources": [
