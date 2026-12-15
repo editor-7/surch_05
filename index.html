@@ -77,7 +77,12 @@ const MOBILE = /Android|iPhone|iPad/i.test(UA), ANDROID = /Android/i.test(UA);
 if (/KAKAOTALK/i.test(UA)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
 
 function link(it) {
-  if (it.url) return it.url;   // PC·휴대폰 같은 주소 (noreferrer로 열면 쿠팡이 안 막음, 12/15 PC 확인)
+  if (it.url) {
+    // 휴대폰은 PC용 주소(www…/vp/)를 쿠팡이 막음(12/15 대표 폰 '사용권한 없음') → 모바일 주소로
+    const m = it.url.match(/coupang\.com\/vp\/products\/(\d+)(\?[^#]*)?/);
+    if (m && MOBILE) return "https://m.coupang.com/vm/products/" + m[1] + (m[2] || "");
+    return it.url;
+  }
   const q = encodeURIComponent(it.q || it.name);
   if (it.site === "쿠팡") return "https://www.coupang.com/np/search?q=" + q;
   if (it.site === "다나와") return "https://search.danawa.com/dsearch.php?query=" + q;
@@ -119,6 +124,7 @@ function drawView() {
       <ul class="ans">${(s.answer || []).map(a => `<li>${esc(a)}</li>`).join("")}</ul>
       ${s.why ? `<div class="why">💡 ${esc(s.why)}</div>` : ""}
     </div>
+    ${MOBILE ? '<div class="box" style="background:#fff7f0;font-size:14px">📱 상품 이름을 눌러도 쿠팡이 <b>사용권한 없음</b>으로 막으면 → <b>📋 쿠팡 검색어 복사</b> 누르고 <b>쿠팡 앱</b> 검색창에 붙여넣기</div>' : ""}
     <div class="box">
       <div class="bar">${sites.map(x => `<button class="${x === siteF ? "on" : ""}" onclick="siteF='${x}';drawView()">${x}</button>`).join("")}</div>
       <table>
